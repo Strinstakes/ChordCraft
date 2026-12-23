@@ -1,0 +1,4 @@
+-keepattributes *Annotation*
+-keep class com.chordcraft.app.core.network.** { *; }
+-keep class com.chordcraft.app.domain.model.** { *; }
+-dontwarn kotlinx.serialization.**
