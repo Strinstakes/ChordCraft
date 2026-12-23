@@ -33,6 +33,9 @@ class HomeViewModel @Inject constructor(
     val settings: StateFlow<UserSettings> = prefsRepo.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserSettings())
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
     private val _analysisStage = MutableStateFlow<AnalysisStage>(AnalysisStage.Idle)
     val analysisStage: StateFlow<AnalysisStage> = _analysisStage.asStateFlow()
 
@@ -40,6 +43,16 @@ class HomeViewModel @Inject constructor(
     val openPlayerEvents = _openPlayerEvents.asSharedFlow()
 
     private var activeJob: Job? = null
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun dismissTutorialHint() {
+        viewModelScope.launch {
+            prefsRepo.setTutorialHintDismissed(true)
+        }
+    }
 
     fun importLocalAudio(uri: Uri) {
         activeJob?.cancel()

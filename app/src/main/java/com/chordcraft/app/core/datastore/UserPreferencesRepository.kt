@@ -25,7 +25,8 @@ data class UserSettings(
     val leftHanded: Boolean = false,
     val useFlats: Boolean = false,
     val analysisSpeedMode: AnalysisSpeedMode = AnalysisSpeedMode.BALANCED,
-    val defaultPlaybackSpeed: Float = 1.0f
+    val defaultPlaybackSpeed: Float = 1.0f,
+    val tutorialHintDismissed: Boolean = false
 )
 
 @Singleton
@@ -39,6 +40,7 @@ class UserPreferencesRepository @Inject constructor(
         val USE_FLATS = booleanPreferencesKey("use_flats")
         val ANALYSIS_MODE = stringPreferencesKey("analysis_mode")
         val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
+        val TUTORIAL_HINT_DISMISSED = booleanPreferencesKey("tutorial_hint_dismissed")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -50,7 +52,8 @@ class UserPreferencesRepository @Inject constructor(
             analysisSpeedMode = runCatching {
                 AnalysisSpeedMode.valueOf(prefs[Keys.ANALYSIS_MODE] ?: AnalysisSpeedMode.BALANCED.name)
             }.getOrDefault(AnalysisSpeedMode.BALANCED),
-            defaultPlaybackSpeed = (prefs[Keys.PLAYBACK_SPEED] ?: 1.0f).coerceIn(0.5f, 1.5f)
+            defaultPlaybackSpeed = (prefs[Keys.PLAYBACK_SPEED] ?: 1.0f).coerceIn(0.5f, 1.5f),
+            tutorialHintDismissed = prefs[Keys.TUTORIAL_HINT_DISMISSED] ?: false
         )
     }
 
@@ -76,5 +79,9 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setDefaultPlaybackSpeed(speed: Float) {
         context.dataStore.edit { it[Keys.PLAYBACK_SPEED] = speed.coerceIn(0.5f, 1.5f) }
+    }
+
+    suspend fun setTutorialHintDismissed(dismissed: Boolean) {
+        context.dataStore.edit { it[Keys.TUTORIAL_HINT_DISMISSED] = dismissed }
     }
 }
