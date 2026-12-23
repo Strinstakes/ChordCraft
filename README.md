@@ -25,6 +25,7 @@ Built with Kotlin, Jetpack Compose, Media3 ExoPlayer, Room, and an on-device DSP
   - Tap any chord diagram to hear a plucked Karplus-Strong acoustic guitar preview (`GuitarSynthesizer`)
   - Variable speed (`0.5x`–`1.25x`), A–B section looping, manual chord editing (persisted in Room), and plain-text chord sheet export
 - **Built-in Demo Mode**: One-tap synthesized `G - D - Em - C` acoustic progression for testing without importing a file.
+- **Interactive Guitar Guide (`Basics` & `Advanced`)**: Step-by-step intro covering open strings (tap-to-hear), posture, fretting, reading chord diagrams, beginner strumming patterns, plus an Advanced track for CAGED barre chords, capo theory, alternate tunings, and fingerstyle dynamics.
 
 ---
 
