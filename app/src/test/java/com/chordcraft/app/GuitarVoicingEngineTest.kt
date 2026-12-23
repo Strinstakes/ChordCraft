@@ -60,4 +60,12 @@ class GuitarVoicingEngineTest {
         assertThat(PlayerViewModel.findChordIndexBinary(2000L, chords)).isEqualTo(1)
         assertThat(PlayerViewModel.findChordIndexBinary(5999L, chords)).isEqualTo(2)
     }
+
+    @Test
+    fun pitchClassTransposeWrapsAroundOctaveCleanly() {
+        assertThat(PitchClass.G.transpose(2)).isEqualTo(PitchClass.A)
+        assertThat(PitchClass.B.transpose(1)).isEqualTo(PitchClass.C)
+        assertThat(PitchClass.C.transpose(-1)).isEqualTo(PitchClass.B)
+        assertThat(PitchClass.A_SHARP.displayName(useFlats = true)).isEqualTo("Bb")
+    }
 }
