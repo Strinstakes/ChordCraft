@@ -32,13 +32,16 @@ class GuitarSynthesizer @Inject constructor() {
         const val SAMPLE_RATE = 22050
     }
 
-    suspend fun playVoicing(voicing: GuitarVoicing) = withContext(Dispatchers.IO) {
-        val midiNotes = voicing.soundingMidiNotes()
+    suspend fun playVoicing(voicing: GuitarVoicing) {
+        playMidiNotes(voicing.soundingMidiNotes())
+    }
+
+    suspend fun playMidiNotes(midiNotes: List<Int>, durationSec: Float = 1.6f) = withContext(Dispatchers.IO) {
         if (midiNotes.isEmpty()) return@withContext
 
         val samples = synthesizeStrum(
             midiNotes = midiNotes,
-            durationSec = 1.6f,
+            durationSec = durationSec,
             strumDelayMs = 28f,
             damping = 0.996f
         )

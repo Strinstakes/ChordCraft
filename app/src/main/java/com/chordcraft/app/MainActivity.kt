@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -26,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.chordcraft.app.core.design.ChordCraftTheme
 import com.chordcraft.app.feature.chords.ChordLibraryScreen
+import com.chordcraft.app.feature.guide.GuitarGuideScreen
 import com.chordcraft.app.feature.home.HomeScreen
 import com.chordcraft.app.feature.online.OnlineSongsScreen
 import com.chordcraft.app.feature.player.PlayerScreen
@@ -73,6 +75,18 @@ class MainActivity : ComponentActivity() {
                                     label = { Text("Online") }
                                 )
                                 NavigationBarItem(
+                                    selected = currentRoute == "guide",
+                                    onClick = {
+                                        navController.navigate("guide") {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(Icons.Rounded.School, contentDescription = null) },
+                                    label = { Text("Guide") }
+                                )
+                                NavigationBarItem(
                                     selected = currentRoute == "chords",
                                     onClick = {
                                         navController.navigate("chords") {
@@ -114,6 +128,13 @@ class MainActivity : ComponentActivity() {
                                         launchSingleTop = true
                                         restoreState = true
                                     }
+                                },
+                                onNavigateGuide = {
+                                    navController.navigate("guide") {
+                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             )
                         }
@@ -121,6 +142,9 @@ class MainActivity : ComponentActivity() {
                             OnlineSongsScreen(
                                 onOpenPlayer = { songId -> navController.navigate("player/$songId") }
                             )
+                        }
+                        composable("guide") {
+                            GuitarGuideScreen()
                         }
                         composable("chords") {
                             ChordLibraryScreen()
