@@ -1,7 +1,9 @@
 package com.chordcraft.app.feature.player
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -185,23 +188,44 @@ fun PlayerScreen(
                     val chordSymbol = activeChord?.symbol(state.config.useFlats) ?: "—"
                     val activeVoicing = state.activeVoicing
 
+                    val isOnBeat = state.playback.isPlaying && isNearBeat(state.playback.positionMs, song.beatsMs)
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(
-                                text = "NOW PLAYING CHORD",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = chordSymbol,
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .background(
+                                            color = if (isOnBeat) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
+                                            shape = CircleShape
+                                        )
+                                )
+                                Text(
+                                    text = "NOW PLAYING CHORD",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            AnimatedContent(
+                                targetState = chordSymbol,
+                                label = "active_chord_anim"
+                            ) { sym ->
+                                Text(
+                                    text = sym,
+                                    style = MaterialTheme.typography.displaySmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                             if (activeChord != null) {
                                 val confPct = (activeChord.confidence * 100).roundToInt()
                                 val capoNote = if (state.config.capo > 0 && activeVoicing != null) {
@@ -720,4 +744,17 @@ private fun formatTime(ms: Long): String {
     val min = totalSec / 60L
     val sec = totalSec % 60L
     return String.format("%d:%02d", min, sec)
+}
+
+private fun isNearBeat(positionMs: Long, beatsMs: List<Long>): Boolean {
+    if (beatsMs.isEmpty()) return false
+    var lo = 0
+    var hi = beatsMs.lastIndex
+    while (lo <= hi) {
+        val mid = (lo + hi) ushr 1
+        val b = beatsMs[mid]
+        if (kotlin.math.abs(b - positionMs) <= 95L) return true
+        if (b < positionMs) lo = mid + 1 else hi = mid - 1
+    }
+    return false
 }

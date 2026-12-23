@@ -38,19 +38,40 @@ fun ChordLibraryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = "Interactive Chord Library",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Tap any chord diagram to hear how it sounds in the selected tuning & capo.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Chord Library",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Tap any diagram to hear it strummed",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AssistChip(onClick = { viewModel.setCapo(state.capo - 1) }, label = { Text("-") })
+                Text(
+                    text = "Capo ${state.capo}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+                AssistChip(onClick = { viewModel.setCapo(state.capo + 1) }, label = { Text("+") })
+            }
+        }
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -79,21 +100,6 @@ fun ChordLibraryScreen(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Capo: Fret ${state.capo}",
-                style = MaterialTheme.typography.labelLarge
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AssistChip(onClick = { viewModel.setCapo(state.capo - 1) }, label = { Text("-") })
-                AssistChip(onClick = { viewModel.setCapo(state.capo + 1) }, label = { Text("+") })
-            }
-        }
-
-        Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -107,8 +113,8 @@ fun ChordLibraryScreen(
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 160.dp),
-            contentPadding = PaddingValues(vertical = 6.dp),
+            columns = GridCells.Adaptive(minSize = 156.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.weight(1f)
@@ -117,8 +123,8 @@ fun ChordLibraryScreen(
                 GuitarChordDiagram(
                     voicing = voicing,
                     leftHanded = state.leftHanded,
-                    diagramWidth = 152.dp,
-                    diagramHeight = 168.dp,
+                    diagramWidth = 150.dp,
+                    diagramHeight = 164.dp,
                     onTapDiagram = { viewModel.playVoicing(voicing) }
                 )
             }
